@@ -100,7 +100,11 @@ ico_x = ICON.format('<path d="M6 6l12 12M18 6L6 18"/>')
 mark = (ROOT / "static" / "favicon.svg").read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" ', 1)
 
 ADMIN_KEY = "pano_gh_token"  # 관리 화면 열쇠 저장 이름(기기별 localStorage) — 사이트마다 다르게
-MENU = [("house.html", "공간"), ("gathering.html", "모임"), ("pet.html", "반려견"), ("guide.html", "이용 안내"), ("around.html", "오시는 길"), ("blog.html", "소식")]
+import gallery_build  # 사진첩 — 손님께 링크 하나로 보내는 페이지(묶음·사진이 있을 때만 메뉴에 「사진」)
+gal = gallery_build.render(ROOT, DIST, cfg, base, name, prep)
+LB = ('<dialog class="lb" aria-label="사진 크게 보기"><button type="button" class="x" aria-label="닫기">×</button>'
+      '<button type="button" class="prev" aria-label="이전 사진">‹</button><img src="" alt=""><button type="button" class="next" aria-label="다음 사진">›</button><p class="cnt"></p></dialog>')
+MENU = [("house.html", "공간")] + ([("gallery.html", "사진")] if gal else []) + [("gathering.html", "모임"), ("pet.html", "반려견"), ("guide.html", "이용 안내"), ("around.html", "오시는 길"), ("blog.html", "소식")]
 sms_href = f"sms:{sms_tel}?&body={quote(cfg['sms_body'])}"
 if g["lat"]:
     route_url = f"https://map.kakao.com/link/to/{quote(name)},{g['lat']},{g['lng']}"
@@ -282,6 +286,15 @@ page("house.html", f"공간 | {name}", f"{name}의 거실, 유리 식당, 주방
      extra='<dialog class="lb"><button type="button" aria-label="닫기">×</button><img src="" alt=""></dialog>', current="house.html")
 
 # ── 모임 ─────────────────────────────────────────────────────────────────
+# ── 사진첩 ───────────────────────────────────────────────────────────────
+if gal:
+    gbody, gld, gcount, glabels = gal
+    page("gallery.html", f"사진 | {name}", f"{name} 사진 {gcount}장. {', '.join(glabels)}. 둘러보시고 마음에 드는 날짜를 전화나 문자로 물어 보세요.",
+         f'<div class="page">{gbody}<section id="book"><div class="wrap"><div class="head rv"><h2>마음에 드셨다면 날짜를 물어 보세요</h2>'
+         f'<p class="lead">하루 한 팀만 받습니다. 날짜와 인원을 보내 주시면 빈 날짜와 요금을 바로 알려 드립니다.</p></div>'
+         f'<div class="book" style="border:1px solid var(--line)"><div class="wrap">{book_form()}</div></div></div></section></div>',
+         [gld, crumbs("gallery.html", "사진")], extra=LB, current="gallery.html")
+
 gl = "".join(f'<figure class="rv">{img(s, f"{name} 모임 {i + 1}", "(min-width: 720px) 33vw, 100vw")}</figure>' for i, s in enumerate(gath["photos"]))
 gath_body = (f'<div class="page"><div class="wrap phead"><h1>{escape(gath["title"])}</h1><p class="lead">{escape(gath["lead"])}</p></div>'
              f'<div class="pcover">{img("ai-table", f"{name} 유리 식당에 차린 열두 명 상", "100vw", eager=True)}</div>'
@@ -418,7 +431,7 @@ nl = "\n"
 ## 자주 묻는 질문
 {nl.join(f"- Q. {q}{nl}  A. {ans}" for q, ans in cfg['faq'])}
 
-## 채널
+{f"## 사진첩{nl}- {base}/gallery.html — 사진 {gal[2]}장 ({', '.join(gal[3])}){nl}{nl}" if gal else ""}## 채널
 {nl.join(f"- {c['name']}: {c['url']}" for c in filled)}
 
 ## 글 목록
@@ -442,6 +455,9 @@ for k in ROOT.glob("*.txt"):
 for f in (ROOT / "static").iterdir():
     shutil.copy(f, DIST / f.name)
 (DIST / ".nojekyll").write_text("", encoding="utf-8")
+if os.environ.get("STUDIO") == "1":  # 사장님 작업실 — Cloudflare 배포용 빌드에서만(GitHub Pages 견본엔 안 올림). BASE=https://<프로젝트>.pages.dev 와 같이
+    import studio_build
+    studio_build.build(ROOT, DIST, cfg, base, todo_list, MENU)
 
 print(f"완성: {DIST} · 페이지 {len(MENU) + 2}개 · 글 {len(posts)}편")
 if noindex:
