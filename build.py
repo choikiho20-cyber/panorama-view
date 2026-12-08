@@ -297,8 +297,8 @@ if gal:
 
 gl = "".join(f'<figure class="rv">{img(s, f"{name} 모임 {i + 1}", "(min-width: 720px) 33vw, 100vw")}</figure>' for i, s in enumerate(gath["photos"]))
 gath_body = (f'<div class="page"><div class="wrap phead"><h1>{escape(gath["title"])}</h1><p class="lead">{escape(gath["lead"])}</p></div>'
-             f'<div class="pcover">{img("ai-table", f"{name} 유리 식당에 차린 열두 명 상", "100vw", eager=True)}</div>'
-             f'<div class="wrap" style="padding-top:clamp(40px,5vw,64px)">{ai_note("ai-table")}<div class="seats">{seats_html}</div>'
+             f'<div class="pcover">{img("table", f"{name} 유리 식당에 차린 열두 명 상", "100vw", eager=True)}</div>'
+             f'<div class="wrap" style="padding-top:clamp(40px,5vw,64px)">{ai_note("table")}<div class="seats">{seats_html}</div>'
              f'<ul class="points">{"".join(f"<li>{escape(p)}</li>" for p in gath["points"])}</ul></div>'
              f'<section><div class="wrap"><div class="gl">{gl}</div></div></section>'
              f'<section id="book"><div class="wrap"><div class="head rv"><h2>모임 날짜를 먼저 잡아 두세요</h2><p class="lead">하루 한 팀이라 주말과 연휴는 일찍 찹니다. 날짜와 인원만 보내 주시면 빈 날짜를 바로 알려 드립니다.</p></div><div class="book" style="border:1px solid var(--line)"><div class="wrap">{book_form()}</div></div></div></section></div>')
