@@ -149,6 +149,7 @@ def page(path, title, description, body, lds, og_title=None, extra="", preload="
         channels="".join(f'<li><a href="{escape(c["url"])}" target="_blank" rel="noopener">{escape(c["name"])}</a></li>' for c in filled) or "<li>준비 중</li>",
         biz=(escape(biz) + " · ") if biz else "", year=today.year, updated=today.isoformat(),
         sms_href=sms_href, route_url=route_url, extra=extra,
+        studio=(f' <a class="st" href="{base}/studio/" rel="nofollow">작업실</a>' if os.environ.get("STUDIO") == "1" else ""),
         bar_book=(f'<a href="{nb}" target="_blank" rel="noopener">{ico_cal}예약</a>' if nb else ""),
     )
     out = DIST / path
