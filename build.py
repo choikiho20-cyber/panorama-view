@@ -113,6 +113,9 @@ if g["lat"]:
 else:
     route_url = f"https://map.kakao.com/link/search/{quote(addr)}"
 naver_map_url = f"https://map.naver.com/p/search/{quote(addr)}"
+# 후기 쓰기 — config reviews 의 주소가 빈 곳(예: 구글 가게 등록 전)은 단추를 안 만든다
+reviews = [(n, u) for n, u in cfg["reviews"] if u]
+review_links = "".join(f'<a class="btn btn-line" href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}에 후기 쓰기</a>' for n, u in reviews)
 filled = [c for c in cfg["channels"] if c["url"]]
 css_v = hashlib.md5((ROOT / "static" / "site.css").read_bytes()).hexdigest()[:8]
 js_v = hashlib.md5((ROOT / "static" / "site.js").read_bytes()).hexdigest()[:8]
@@ -257,7 +260,9 @@ index_body = fill((T / "index.html").read_text(encoding="utf-8"), dict(
     seasons_html=seasons_html, checkin=cfg["checkin"], checkout=cfg["checkout"], rates_rows=rates_rows, rate_note=escape(cfg["rate_note"]),
     extras_html=extras_html, faq_html=faq_html(cfg["faq"]), addr=escape(addr), route_url=route_url, naver_map_url=naver_map_url,
     nearby_line=escape(", ".join(f"{n} {d}" for n, d in cfg["nearby"])), around_html=around_html, around_note=escape(cfg["around_note"]),
-    posts_section=posts_section))
+    posts_section=posts_section,
+    review_section=(f'<section><div class="wrap"><div class="head rv"><h2>다녀가셨나요?</h2><p class="lead">후기 한 줄이 다음 가족에게 가장 큰 도움이 됩니다. 편한 곳을 골라 남겨 주세요.</p></div>'
+                    f'<div class="maps rv">{review_links}</div></div></section>') if reviews else ""))
 
 business = {
     "@context": "https://schema.org", "@type": "LodgingBusiness", "additionalType": "https://schema.org/VacationRental",
@@ -397,6 +402,13 @@ if posts_path.exists():
 if (ROOT / "images" / "posts").is_dir():
     shutil.copytree(ROOT / "images" / "posts", DIST / "images" / "posts")
 
+# ── 후기 남기기 한 장 (QR로 여는 곳, 검색엔 안 냄) ───────────────────────────
+if reviews:
+    page("review.html", f"후기 남기기 | {name}", f"{name}에 다녀가셨다면 {'·'.join(n for n, _ in reviews)}에 후기를 남겨 주세요. 다음 가족에게 큰 도움이 됩니다.",
+         f'<div class="page"><div class="wrap phead"><h1>후기를 남겨 주세요</h1><p class="lead">머무신 하루가 어떠셨는지 한 줄이면 충분합니다. 편한 곳을 골라 주세요.</p>'
+         f'<div class="maps">{review_links}</div></div></div>', [])
+    (DIST / "review.html").write_text((DIST / "review.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex">', "", 1).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1), encoding="utf-8")
+
 # ── 404 ──────────────────────────────────────────────────────────────────
 page("404.html", f"페이지를 찾을 수 없습니다 | {name}", "주소가 바뀌었거나 잘못 적혔을 수 있습니다.",
      f'<div class="page"><div class="wrap phead"><h1>그 주소에는 페이지가 없습니다</h1><p class="lead">주소가 바뀌었거나 잘못 적혔을 수 있습니다.</p>'
@@ -467,7 +479,7 @@ for f in (ROOT / "static").iterdir():
 (DIST / ".nojekyll").write_text("", encoding="utf-8")
 if os.environ.get("STUDIO") == "1":  # 사장님 작업실 — Cloudflare 배포용 빌드에서만(GitHub Pages 견본엔 안 올림). BASE=https://<프로젝트>.pages.dev 와 같이
     import studio_build
-    studio_build.build(ROOT, DIST, cfg, base, todo_list, MENU)
+    studio_build.build(ROOT, DIST, cfg, base, todo_list, MENU + ([("review.html", "후기 남기기")] if reviews else []))
 
 print(f"완성: {DIST} · 페이지 {len(MENU) + 2}개 · 글 {len(posts)}편")
 if noindex:

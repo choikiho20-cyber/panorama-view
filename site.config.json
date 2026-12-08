@@ -409,6 +409,11 @@
       "차로 26분"
     ]
   ],
+  "reviews": [
+    ["네이버", "https://m.place.naver.com/accommodation/1773511013/review/visitor"],
+    ["카카오맵", "https://place.map.kakao.com/405986974"],
+    ["구글", ""]
+  ],
   "channels": [
     {
       "name": "유튜브",
