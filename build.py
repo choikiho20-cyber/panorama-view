@@ -200,7 +200,9 @@ hw, hh = prep(hero)
 mw, mh = prep(hero_m)
 hero_pic = (f'<picture><source media="(max-width: 719px)" srcset="{base}/images/{hero_m}-800.webp 800w, {base}/images/{hero_m}.webp 1600w" sizes="100vw">'
             f'<img src="{base}/images/{hero}-800.webp" srcset="{base}/images/{hero}-800.webp 800w, {base}/images/{hero}.webp 1600w" sizes="100vw" '
-            f'width="{hw}" height="{hh}" alt="{escape(name)} 전경, 청풍호와 금수산 사이 잔디 마당 위의 벽돌집" fetchpriority="high" decoding="async"></picture>')
+            f'width="{hw}" height="{hh}" alt="{escape(name)} 전경, 청풍호와 금수산 사이 잔디 마당 위의 벽돌집" fetchpriority="high" decoding="async"></picture>'
+            # 12/8 첫 화면 영상: 사진 위에 얹는다 → 영상이 오기 전·못 틀면·움직임 줄이기면 밑의 사진이 보인다
+            '<video src="/hero.mp4" autoplay muted loop playsinline aria-hidden="true"></video>')
 preload = (f'<link rel="preload" as="image" href="{base}/images/{hero}-800.webp" imagesrcset="{base}/images/{hero}-800.webp 800w, {base}/images/{hero}.webp 1600w" imagesizes="100vw" media="(min-width: 720px)">'
            f'<link rel="preload" as="image" href="{base}/images/{hero_m}-800.webp" media="(max-width: 719px)">')
 
