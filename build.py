@@ -437,7 +437,8 @@ nl = "\n"
 ## 글 목록
 {nl.join(f"- [{plain(x['title'], 120)}]({base}/posts/{x['id']}.html): {plain(x.get('summary') or x.get('content'), 140)}" for x in posts[:100])}
 """, encoding="utf-8")
-(DIST / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /admin.html\n" + (f"Sitemap: {domain}/sitemap.xml\n" if domain and not noindex else ""), encoding="utf-8")
+(DIST / "robots.txt").write_text((f"#DaumWebMasterTool:{cfg['daum_verify']}\n" if cfg.get("daum_verify") else "")  # 다음 웹마스터도구 소유확인
+                                 + "User-agent: *\nAllow: /\nDisallow: /admin.html\n" + (f"Sitemap: {domain}/sitemap.xml\n" if domain and not noindex else ""), encoding="utf-8")
 # 사장님 관리 화면 — 비밀번호 하나로 config·posts.json을 고치면 Actions가 다시 빌드한다 (공통 지시서 11/8)
 # 판매 전 견본에서는 admin_on=false 로 꺼 둔다(지시서 7절). 계약 뒤 도메인 연결 때 true 로 켜고 토큰 → [비밀번호 정하기]
 if cfg.get("admin_on"):
