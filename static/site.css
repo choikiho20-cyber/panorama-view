@@ -286,6 +286,12 @@ footer .legal{margin-top:clamp(40px,6vw,64px);padding-top:22px;border-top:1px so
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.05)}}
 .three img,.pics img,.split img,.pcover img{transition:transform 1.2s var(--ease)}
 figure:hover img{transform:scale(1.04)}
+/* 사진 시네마틱 열림 — site.js 가 cut 을 붙이고 화면에 들어오면 in, 다 열리면 done(그림자 살리려고 자르기 해제).
+   닫힌 상태를 0 이 아니라 1% 줄로 두는 이유: 완전히 닫으면 크롬이 '안 보이는 사진'으로 보고 지연 로딩·열기 신호를 안 준다(12/8 실측) */
+img.cut{clip-path:inset(0);transition:clip-path 1.5s cubic-bezier(.77,0,.175,1),transform 1.2s var(--ease)}
+img.cut-v:not(.in){clip-path:inset(49.5% 0 49.5% 0)}
+img.cut-h:not(.in){clip-path:inset(0 49.5% 0 49.5%)}
+img.cut.done{clip-path:none}
 
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}

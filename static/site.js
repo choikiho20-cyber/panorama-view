@@ -8,6 +8,21 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
   document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
 
+  // 사진 시네마틱 열림: 가로로 긴 사진은 위아래로, 세로로 긴 사진은 양옆으로 열린다(12/8 대표님).
+  // 첫 화면 사진(.hero·.pcover)·작은 그림은 빼고, 움직임 줄이기 설정이면 안 한다. JS가 없으면 그냥 보인다.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // 사진 가운데 줄이 화면 아래 15% 선을 넘으면 연다 = 사진이 반쯤 들어왔을 때
+    var co = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); co.unobserve(e.target); } }); }, { rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('main img').forEach(function (im) {
+      if (im.closest('.hero, .pcover, dialog')) return;
+      var r = im.getBoundingClientRect();
+      if (r.width < 120 || r.height < 80) return;
+      im.classList.add('cut', r.width >= r.height ? 'cut-v' : 'cut-h');
+      im.addEventListener('transitionend', function (e) { if (e.propertyName === 'clip-path') im.classList.add('done'); });
+      co.observe(im);
+    });
+  }
+
   var sheet = document.querySelector('.sheet');
   document.querySelectorAll('[data-menu]').forEach(function (b) {
     b.addEventListener('click', function () { if (sheet.open) sheet.close(); else sheet.show(); document.body.style.overflow = sheet.open ? 'hidden' : ''; });
