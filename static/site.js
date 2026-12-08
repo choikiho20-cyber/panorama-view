@@ -5,7 +5,15 @@
     if (!hero) top.classList.add('solid');
     else new IntersectionObserver(function (e) { top.classList.toggle('solid', !e[0].isIntersecting); }, { rootMargin: '-76px 0px 0px 0px' }).observe(hero);
   }
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+  // 등장: 같이 들어온 것들은 위에서부터 0.25초 간격으로 줄 세운다(큰 제목 → 작은 글씨, 12/8). 기다림은 최대 1초
+  var next = 0;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (!e.isIntersecting) return;
+    var el = e.target, now = performance.now(), wait = Math.max(0, next - now);
+    next = Math.min(Math.max(now, next) + 250, now + 1000);
+    io.unobserve(el);
+    setTimeout(function () { el.classList.add('in'); }, wait);
+  }); }, { threshold: .12 });
   document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
 
   // 사진 시네마틱 열림: 가로로 긴 사진은 위아래로, 세로로 긴 사진은 양옆으로 열린다(12/8 대표님).

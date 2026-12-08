@@ -22,6 +22,7 @@
   "phone": "010-2476-8242",
   "sms": "010-2476-8242",
   "sms_body": "청풍파노라마뷰 예약 문의드립니다. 날짜: / 인원: 명",
+  "naver_booking": "https://m.booking.naver.com/booking/3/bizes/1342597",
   "owner": "",
   "biz_no": "",
   "ga4": "",
@@ -32,11 +33,11 @@
     "region": "충청북도",
     "city": "제천시",
     "street": "수산면 옥순봉로 947-1",
-    "jibun": ""
+    "jibun": "수산면 하천리 508-14"
   },
   "geo": {
-    "lat": "",
-    "lng": ""
+    "lat": "36.9742905",
+    "lng": "128.2124604"
   },
   "checkin": "15:00",
   "checkout": "11:00",
@@ -406,7 +407,7 @@
     },
     {
       "name": "네이버 플레이스",
-      "url": ""
+      "url": "https://map.naver.com/p/entry/place/1773511013"
     },
     {
       "name": "인스타그램",

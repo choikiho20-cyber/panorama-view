@@ -94,6 +94,9 @@ section+section{border-top:1px solid var(--line)}
 .book label span{display:block;margin-bottom:6px}
 .book input,.book select{width:100%;border:0;background:none;font:inherit;font-size:17px;color:var(--ink);padding:4px 0;border-bottom:1px solid var(--ink)}
 .book .btn{height:100%;min-height:92px;border-radius:0;padding:0 34px}
+/* 예약 칸 아래 줄: 네이버 예약·전화 (문자 묻기와 한 자리, 12/8) */
+.book .alt{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:18px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.book .alt .btn{height:auto;min-height:46px;padding:0 22px;margin:0}
 
 /* 숫자 */
 .declare{padding:clamp(90px,12vw,170px) 0}
@@ -281,6 +284,12 @@ footer .legal{margin-top:clamp(40px,6vw,64px);padding-top:22px;border-top:1px so
 /* 등장 */
 .rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.645,.045,.355,1),transform 1s cubic-bezier(.645,.045,.355,1)}
 .rv.in{opacity:1;transform:none}
+/* 글씨 차례로(12/8): 제목+설명 묶음은 큰 제목 → 작은 글씨 순서로 서서히 */
+.rv:is(.head,.info){opacity:1;transform:none}
+.rv:is(.head,.info)>*,.rv figcaption>*{opacity:0;transform:translateY(18px);transition:opacity 1s cubic-bezier(.645,.045,.355,1),transform 1s cubic-bezier(.645,.045,.355,1)}
+.rv.in:is(.head,.info)>*,.rv.in figcaption>*{opacity:1;transform:none}
+.rv.in:is(.head,.info)>:nth-child(2),.rv.in figcaption>:nth-child(2){transition-delay:.4s}
+.rv.in:is(.head,.info)>:nth-child(n+3),.rv.in figcaption>:nth-child(n+3){transition-delay:.8s}
 .hero img{animation:heroIn 1.8s ease-out both,kb 26s ease-in-out 1.8s infinite alternate}
 @keyframes heroIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.05)}}
@@ -296,6 +305,7 @@ img.cut.done{clip-path:none}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   .rv,.hero .up,.hero h1 i{opacity:1;transform:none}
+  .rv>*,.rv figcaption>*{opacity:1;transform:none}
 }
 @media (max-width:1023px){
   .top .btn{display:none}
@@ -313,6 +323,8 @@ img.cut.done{clip-path:none}
   .book label:nth-child(even){padding-left:14px}
   .book label:nth-child(3){grid-column:1/-1;border-right:0;padding-right:0}
   .book .btn{grid-column:1/-1;min-height:56px;margin:16px 0 20px}
+  .book .alt{padding:16px 0 20px}
+  .book .alt .btn{flex:1 1 100%;justify-content:center;margin:0}
   .nums{grid-template-columns:repeat(3,1fr);gap:16px}
   .three,.split,.rates,.way,.room,.moment{grid-template-columns:1fr}
   .three .side{margin-top:0}
@@ -333,7 +345,7 @@ img.cut.done{clip-path:none}
   .room .g button{grid-column:span 1}
   .room .g button:first-child{grid-column:span 2}
   footer .cols{grid-template-columns:1fr}
-  .bar{display:grid;grid-template-columns:1fr 1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--ink);color:#fff;padding-bottom:env(safe-area-inset-bottom)}
+  .bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--ink);color:#fff;padding-bottom:env(safe-area-inset-bottom)}
   .bar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;font-size:12px;font-weight:600}
   .bar a+a{border-left:1px solid rgba(255,255,255,.14)}
   .bar svg{width:20px;height:20px}

@@ -95,6 +95,7 @@ ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 ico_call = ICON.format('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>')
 ico_sms = ICON.format('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')
 ico_pin = ICON.format('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>')
+ico_cal = ICON.format('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')
 ico_menu = ICON.format('<path d="M3 7h18M3 12h18M3 17h18"/>')
 ico_x = ICON.format('<path d="M6 6l12 12M18 6L6 18"/>')
 mark = (ROOT / "static" / "favicon.svg").read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" ', 1)
@@ -106,6 +107,7 @@ LB = ('<dialog class="lb" aria-label="사진 크게 보기"><button type="button
       '<button type="button" class="prev" aria-label="이전 사진">‹</button><img src="" alt=""><button type="button" class="next" aria-label="다음 사진">›</button><p class="cnt"></p></dialog>')
 MENU = [("house.html", "공간")] + ([("gallery.html", "사진")] if gal else []) + [("gathering.html", "모임"), ("pet.html", "반려견"), ("guide.html", "이용 안내"), ("around.html", "오시는 길"), ("blog.html", "소식")]
 sms_href = f"sms:{sms_tel}?&body={quote(cfg['sms_body'])}"
+nb = cfg.get("naver_booking", "")  # 네이버 예약 — 있으면 첫 화면·예약 칸·폰 아래 띠에 문자·전화와 같이 나온다(12/8)
 if g["lat"]:
     route_url = f"https://map.kakao.com/link/to/{quote(name)},{g['lat']},{g['lng']}"
 else:
@@ -147,6 +149,7 @@ def page(path, title, description, body, lds, og_title=None, extra="", preload="
         channels="".join(f'<li><a href="{escape(c["url"])}" target="_blank" rel="noopener">{escape(c["name"])}</a></li>' for c in filled) or "<li>준비 중</li>",
         biz=(escape(biz) + " · ") if biz else "", year=today.year, updated=today.isoformat(),
         sms_href=sms_href, route_url=route_url, extra=extra,
+        bar_book=(f'<a href="{nb}" target="_blank" rel="noopener">{ico_cal}예약</a>' if nb else ""),
     )
     out = DIST / path
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +162,9 @@ def book_form():
             f'<label><span>입실 날짜</span><input type="date" name="date" min="{today.isoformat()}"></label>'
             f'<label><span>몇 박</span><select name="nights"><option>1</option><option>2</option><option>3</option></select></label>'
             f'<label><span>인원</span><select name="people">{opts}</select></label>'
-            f'<button class="btn btn-fill" type="submit">{ico_sms}문자로 빈 날짜 묻기</button></form>')
+            f'<button class="btn btn-fill" type="submit">{ico_sms}문자로 빈 날짜 묻기</button></form>'
+            + (f'<p class="alt"><span>날짜가 정해지셨다면</span><a class="btn btn-line" href="{nb}" target="_blank" rel="noopener">{ico_cal}네이버로 바로 예약</a>'
+               f'<a class="btn btn-line" href="tel:{tel}">{ico_call}전화 {phone}</a></p>' if nb else ""))
 
 
 def faq_html(items):
@@ -233,6 +238,7 @@ index_body = fill((T / "index.html").read_text(encoding="utf-8"), dict(
     hero_sub=escape(cfg.get("hero_sub") or f"대지 {cfg['site_area']}에 {cfg['house_area']} 집 한 채. 기준 {cap['base']}명, 최대 {cap['max']}명이 호수를 보며 묵습니다."),
     # 공지 한 줄 — 사장님이 관리 화면에서 켜고 끈다
     notice_html=(f'<p class="notice"><span>공지</span>{escape(cfg["notice"])}</p>' if cfg.get("notice_on") and cfg.get("notice") else ""),
+    hero_book=(f'<a class="btn btn-fill" href="{nb}" target="_blank" rel="noopener">네이버 예약</a>' if nb else ""),
     hero_cap='<p class="cap">드론 촬영 전 AI 시안</p>' if hero in AI else "",  # AI 그림이 첫 화면이면 늘 표시(실사진 오해 방지), 촬영본으로 바꾸면 사라짐
     tel=tel, phone=phone, ico_call=ico_call, ico_sms=ico_sms, name=escape(name), sms_tel=sms_tel, today=today.isoformat(),
     people_opts="".join(f'<option{" selected" if n == cap["base"] else ""}>{n}</option>' for n in range(2, cap["max"] + 1)),
