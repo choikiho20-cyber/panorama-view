@@ -245,7 +245,7 @@ index_body = fill((T / "index.html").read_text(encoding="utf-8"), dict(
     tel=tel, phone=phone, ico_call=ico_call, ico_sms=ico_sms, name=escape(name), sms_tel=sms_tel, today=today.isoformat(),
     people_opts="".join(f'<option{" selected" if n == cap["base"] else ""}>{n}</option>' for n in range(2, cap["max"] + 1)),
     site_area=cfg["site_area"], house_area=cfg["house_area"], cap_max=cap["max"], cap_base=cap["base"],
-    statement=escape(f"{cfg['site_area']} 잔디 위의 {cfg['house_area']} 벽돌집, 열다섯 명까지. 정면은 청풍호, 뒤는 금수산. 대문을 닫으면 오늘은 한 가족만의 집입니다."),
+    statement=escape(f"{cfg['site_area']} 잔디 위의 {cfg['house_area']} 벽돌집, {cap['max']}명까지. 정면은 청풍호, 뒤는 금수산. 대문을 닫으면 오늘은 한 가족만의 집입니다."),
     declare_sub=escape(f"하루 한 팀만 받습니다. 기준 {cap['base']}명, 최대 {cap['max']}명. 객실 단위 예약은 받지 않습니다."),
     quote=escape(cfg["quote"][0]), quote_by=escape(cfg["quote"][1]), book_form=book_form(),
     three_html=three_html, day_lead=escape("도착부터 다음 날 아침까지, 시간 순서대로 보여 드립니다."), day_html=day_html,
@@ -285,7 +285,7 @@ for title, text, stems in cfg["house_rooms"]:
         btns += f'<button type="button" data-full="{base}/images/{s}.webp" aria-label="{escape(title)} 사진 크게 보기">{img(s, f"{name} {title} {i + 1}", "(min-width: 1024px) 60vw, 100vw" if i == 0 else "(min-width: 1024px) 20vw, 50vw")}</button>'
         gallery.append({"@type": "ImageObject", "contentUrl": f"{base}/images/{s}.webp", "name": f"{name} {title}"})
     rooms_html += f'<article class="room"><div class="info rv"><h2>{escape(title)}</h2><p>{escape(text)}</p>{ai_note(*stems)}</div><div class="g rv">{btns}</div></article>'
-house_body = (f'<div class="page"><div class="wrap phead"><h1>{cfg["house_area"]} 집 한 채, 방마다 다른 풍경</h1><p class="lead">{escape(cfg["house_rooms"][0][1])} 침실은 여러 개, 욕실도 여러 개. 열다섯 명이 각자 쉴 자리가 있습니다.</p></div>'
+house_body = (f'<div class="page"><div class="wrap phead"><h1>{cfg["house_area"]} 집 한 채, 방마다 다른 풍경</h1><p class="lead">{escape(cfg["house_rooms"][0][1])} 침실은 여러 개, 욕실도 여러 개. {cap['max']}명이 각자 쉴 자리가 있습니다.</p></div>'
               f'<div class="pcover">{img("front", f"{name} 외관, 벽돌집과 유리 식당", "100vw", eager=True)}</div>'
               f'<div class="wrap" style="padding-top:clamp(60px,8vw,110px);padding-bottom:clamp(80px,10vw,140px)"><div class="rooms">{rooms_html}</div>'
               f'<p class="small" style="margin-top:40px">{escape(cfg["house_note"])}</p></div></div>')
@@ -310,7 +310,7 @@ gath_body = (f'<div class="page"><div class="wrap phead"><h1>{escape(gath["title
              f'<ul class="points">{"".join(f"<li>{escape(p)}</li>" for p in gath["points"])}</ul></div>'
              f'<section><div class="wrap"><div class="gl">{gl}</div></div></section>'
              f'<section id="book"><div class="wrap"><div class="head rv"><h2>모임 날짜를 먼저 잡아 두세요</h2><p class="lead">하루 한 팀이라 주말과 연휴는 일찍 찹니다. 날짜와 인원만 보내 주시면 빈 날짜를 바로 알려 드립니다.</p></div><div class="book" style="border:1px solid var(--line)"><div class="wrap">{book_form()}</div></div></div></section></div>')
-page("gathering.html", f"칠순, 돌잔치, 동창회 모임 | {name}", f"{name}에서 열다섯 명까지 모이는 가족 행사와 동창회. 유리 식당 12인 식탁, 거실 식탁, 잔디 마당. 하루 한 팀이라 조용히 모입니다.",
+page("gathering.html", f"칠순, 돌잔치, 동창회 모임 | {name}", f"{name}에서 {cap['max']}명까지 모이는 가족 행사와 동창회. 유리 식당 12인 식탁, 거실 식탁, 잔디 마당. 하루 한 팀이라 조용히 모입니다.",
      gath_body, [{"@context": "https://schema.org", "@type": "WebPage", "name": f"{name} 모임 안내", "url": f"{base}/gathering.html", "description": gath["lead"]}, crumbs("gathering.html", "모임")], current="gathering.html")
 
 # ── 반려견 ───────────────────────────────────────────────────────────────
