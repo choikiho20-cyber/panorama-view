@@ -233,7 +233,7 @@ index_body = fill((T / "index.html").read_text(encoding="utf-8"), dict(
     hero_sub=escape(cfg.get("hero_sub") or f"대지 {cfg['site_area']}에 {cfg['house_area']} 집 한 채. 기준 {cap['base']}명, 최대 {cap['max']}명이 호수를 보며 묵습니다."),
     # 공지 한 줄 — 사장님이 관리 화면에서 켜고 끈다
     notice_html=(f'<p class="notice"><span>공지</span>{escape(cfg["notice"])}</p>' if cfg.get("notice_on") and cfg.get("notice") else ""),
-    hero_cap=f'<p class="cap">촬영 예정 자리, AI 시안</p>' if hero in AI and cfg["photos_temporary"] else "",
+    hero_cap='<p class="cap">드론 촬영 전 AI 시안</p>' if hero in AI else "",  # AI 그림이 첫 화면이면 늘 표시(실사진 오해 방지), 촬영본으로 바꾸면 사라짐
     tel=tel, phone=phone, ico_call=ico_call, ico_sms=ico_sms, name=escape(name), sms_tel=sms_tel, today=today.isoformat(),
     people_opts="".join(f'<option{" selected" if n == cap["base"] else ""}>{n}</option>' for n in range(2, cap["max"] + 1)),
     site_area=cfg["site_area"], house_area=cfg["house_area"], cap_max=cap["max"], cap_base=cap["base"],

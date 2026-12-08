@@ -85,11 +85,11 @@
     ]
   ],
   "images": {
-    "hero": "hero-lake",
+    "hero": "ai-drone",
     "hero_m": "hero-m",
     "og": "front"
   },
-  "ai_images": [],
+  "ai_images": ["ai-drone"],
   "three": [
     [
       "VIEW",
