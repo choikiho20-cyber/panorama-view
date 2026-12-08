@@ -245,7 +245,7 @@ index_body = fill((T / "index.html").read_text(encoding="utf-8"), dict(
     tel=tel, phone=phone, ico_call=ico_call, ico_sms=ico_sms, name=escape(name), sms_tel=sms_tel, today=today.isoformat(),
     people_opts="".join(f'<option{" selected" if n == cap["base"] else ""}>{n}</option>' for n in range(2, cap["max"] + 1)),
     site_area=cfg["site_area"], house_area=cfg["house_area"], cap_max=cap["max"], cap_base=cap["base"],
-    statement=escape(f"{cfg['site_area']} 잔디 위의 {cfg['house_area']} 벽돌집, {cap['max']}명까지. 정면은 청풍호, 뒤는 금수산. 대문을 닫으면 오늘은 한 가족만의 집입니다."),
+    statement=escape(f"{cfg['site_area']}의 잔디 마당 위에 {cfg['house_area']}의 대저택. 정면으로 청풍호수, 뒤로는 금수산. 대문을 닫으면 오늘은 한 가족만을 위한 프라이빗 별장이 됩니다."),
     declare_sub=escape(f"하루 한 팀만 받습니다. 기준 {cap['base']}명, 최대 {cap['max']}명. 객실 단위 예약은 받지 않습니다."),
     quote=escape(cfg["quote"][0]), quote_by=escape(cfg["quote"][1]), book_form=book_form(),
     three_html=three_html, day_lead=escape("도착부터 다음 날 아침까지, 시간 순서대로 보여 드립니다."), day_html=day_html,
