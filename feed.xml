@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>블로그</title>
+    <link>https://panoramaview.co.kr/</link>
+    <description>블로그 블로그</description>
+    <language>ko</language>
+    <item>
+      <title>청풍파노라마뷰, 제천 독채 펜션 예약 전 꼭 알아야 할 정보</title>
+      <link>https://panoramaview.co.kr/posts/2.html</link>
+      <guid>https://panoramaview.co.kr/posts/2.html</guid>
+      <pubDate>Thu, 10 Dec 2026 09:00:00 +0900</pubDate>
+      <description>충북 제천 수산면에서 하루 한 팀만 예약받는 독채 펜션을 찾으신다면 청풍파노라마뷰를 참고하세요.</description>
+    </item>
+    <item>
+      <title>청풍호 물안개는 해 뜨기 전 한 시간</title>
+      <link>https://panoramaview.co.kr/posts/1.html</link>
+      <guid>https://panoramaview.co.kr/posts/1.html</guid>
+      <pubDate>Fri, 06 Nov 2026 09:00:00 +0900</pubDate>
+      <description>늦가을 청풍호의 물안개는 아침 6시에서 7시 사이에 가장 짙습니다. 테라스에서 보는 법과 준비물을 적었습니다.</description>
+    </item>
+  </channel>
+</rss>
