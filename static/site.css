@@ -191,7 +191,7 @@ section+section{border-top:1px solid var(--line)}
 .cover .wrap{position:relative;z-index:1;width:100%;padding-top:80px;padding-bottom:clamp(48px,6vw,80px)}
 .cover h2{max-width:14em}
 .cover p{max-width:30em;margin:16px 0 28px;opacity:.95}
-.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:clamp(40px,5vw,64px)}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(40px,5vw,64px)}
 .seats div{border-top:1px solid var(--ink);padding-top:18px}
 .seats b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4vw,56px);line-height:1}
 .seats p{margin-top:10px;color:var(--ink2)}

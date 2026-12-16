@@ -271,7 +271,7 @@ index_body = fill((T / "index.html").read_text(encoding="utf-8"), dict(
     declare_sub=escape(f"하루 한 팀만 받습니다. 기준 {cap['base']}명, 최대 {cap['max']}명. 객실 단위 예약은 받지 않습니다."),
     quote=escape(cfg["quote"][0]), quote_by=escape(cfg["quote"][1]), book_form=book_form(),
     three_html=three_html, day_lead=escape("도착부터 다음 날 아침까지, 시간 순서대로 보여 드립니다."), day_html=day_html,
-    base=base, cover_img=gath["photos"][1], cover_w=cw, cover_h=ch, cover_alt=escape(f"{name} 대형 썬룸, 열두 명이 앉는 긴 식탁"),
+    base=base, cover_img=gath["photos"][1], cover_w=cw, cover_h=ch, cover_alt=escape(f"{name} 대형 썬룸, 열여섯 명이 앉는 대형 테이블"),
     g_title=escape(gath["title"]), g_lead=escape(gath["lead"]), seats_html=seats_html,
     pet_img=img(pet["photos"][0], f"{name} 마당의 황금계", "(min-width: 720px) 45vw, 100vw"), pet_title=escape(pet["title"]), pet_lead=escape(pet["lead"]),
     pet_rules="".join(f'<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in pet["rules"][:3]), pet_kids=escape(pet["kids"]),
@@ -329,12 +329,12 @@ if gal:
 
 gl = "".join(f'<figure class="rv">{img(s, f"{name} 모임 {i + 1}", "(min-width: 720px) 33vw, 100vw")}</figure>' for i, s in enumerate(gath["photos"]))
 gath_body = (f'<div class="page"><div class="wrap phead"><h1>{escape(gath["title"])}</h1><p class="lead">{escape(gath["lead"])}</p></div>'
-             f'<div class="pcover">{img("table", f"{name} 대형 썬룸에 차린 열두 명 상", "100vw", eager=True)}</div>'
+             f'<div class="pcover">{img("table", f"{name} 대형 썬룸에 차린 단체 상", "100vw", eager=True)}</div>'
              f'<div class="wrap" style="padding-top:clamp(40px,5vw,64px)">{ai_note("table")}<div class="seats">{seats_html}</div>'
              f'<ul class="points">{"".join(f"<li>{escape(p)}</li>" for p in gath["points"])}</ul></div>'
              f'<section><div class="wrap"><div class="gl">{gl}</div></div></section>'
              f'<section id="book"><div class="wrap"><div class="head rv"><h2>모임 날짜를 먼저 잡아 두세요</h2><p class="lead">하루 한 팀이라 주말과 연휴는 일찍 찹니다. 날짜와 인원만 보내 주시면 빈 날짜를 바로 알려 드립니다.</p></div><div class="book" style="border:1px solid var(--line)"><div class="wrap">{book_form()}</div></div></div></section></div>')
-page("gathering.html", f"칠순, 돌잔치, 동창회, 세미나 | {name}", f"{name}에서 {cap['max']}명까지 모이는 가족 행사와 동창회. 16명 대형 썬룸(파티·세미나), 거실 식탁, 잔디 마당. 하루 한 팀이라 조용히 모입니다.",
+page("gathering.html", f"칠순, 돌잔치, 동창회, 세미나 | {name}", f"{name}에서 {cap['max']}명까지 모이는 가족 행사와 동창회. 16명 대형 썬룸(파티·세미나), 10명 포세린 식탁, 여름 야외 테이블. 하루 한 팀이라 조용히 모입니다.",
      gath_body, [{"@context": "https://schema.org", "@type": "WebPage", "name": f"{name} 모임 안내", "url": f"{base}/gathering.html", "description": gath["lead"]}, crumbs("gathering.html", "모임")], current="gathering.html")
 
 # ── 반려견 ───────────────────────────────────────────────────────────────
@@ -449,7 +449,7 @@ page("404.html", f"페이지를 찾을 수 없습니다 | {name}", "주소가 �
 nl = "\n"
 (DIST / "llms.txt").write_text(f"""# {name}
 
-> 충북 제천 청풍호 옆 독채 펜션. 대지 {cfg['site_area']}, 집 {cfg['house_area']}를 하루 한 팀이 씁니다. 기준 {cap['base']}명, 최대 {cap['max']}명. 대형 썬룸(16명 파티·세미나, 12인 식탁), 개별 바비큐, 불멍, 잔디 마당, 반려견 동반. 회갑·칠순·돌·동창회 모임.
+> 충북 제천 청풍호 옆 독채 펜션. 대지 {cfg['site_area']}, 집 {cfg['house_area']}를 하루 한 팀이 씁니다. 기준 {cap['base']}명, 최대 {cap['max']}명. 대형 썬룸(16명 대형 테이블, 파티·세미나), 실내 주방 10인 포세린 식탁, 개별 바비큐, 불멍, 잔디 마당, 반려견 동반. 회갑·칠순·돌·동창회 모임.
 
 ## 기본 정보
 - 상호: {name} (다른 표기: {', '.join(cfg['name_alt'])})
