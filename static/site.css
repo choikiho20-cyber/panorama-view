@@ -53,13 +53,47 @@ section+section{border-top:1px solid var(--line)}
 .top .btn{min-height:42px;padding:0 22px;font-size:12px}
 .burger{display:inline-flex;align-items:center;gap:10px;background:none;border:0;color:inherit;height:44px;padding:0;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.08em;font-weight:500;justify-self:start}
 .burger svg{width:22px;height:22px}
-.sheet{position:fixed;inset:0;z-index:55;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:var(--ink);background:var(--bg);padding:100px var(--pad) 40px;display:none;flex-direction:column;gap:6px}
-.sheet[open]{display:flex}
-.sheet a{font-family:var(--serif);font-size:clamp(28px,4vw,44px);font-weight:300;padding:12px 0;border-bottom:1px solid var(--line)}
-.sheet a[aria-current]{color:var(--brick)}
+.sheet{position:fixed;inset:0;z-index:55;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:var(--ink);background:var(--bg);padding:clamp(72px,10vh,104px) var(--pad) 32px;display:none;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.sheet[open]{display:flex;animation:sheetIn .8s var(--ease)}
+.sheet.closing{animation:sheetOut .42s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes sheetIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes sheetOut{to{clip-path:inset(0 0 100% 0)}}
+.sheet-nav{counter-reset:m}
+.sheet-nav a{display:flex;align-items:baseline;gap:clamp(12px,1.6vw,24px);position:relative;font-family:var(--serif);font-size:clamp(19px,2.9vh,30px);font-size:clamp(19px,2.9dvh,30px);line-height:1.25;font-weight:300;padding:clamp(5px,1vh,12px) 0;border-bottom:1px solid var(--line);counter-increment:m;break-inside:avoid;transition:color .3s,opacity .45s,padding-left .5s var(--ease)}
+.sheet-nav a::before{content:counter(m,decimal-leading-zero);font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--mute);min-width:2.2em;transition:color .3s}
+.sheet-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--brick);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.sheet-nav a span{display:block;overflow:hidden;padding-bottom:.06em}
+.sheet-nav a i{display:block;font-style:normal}
+.sheet-nav a:hover,.sheet-nav a:focus-visible{color:var(--brick);padding-left:14px}
+.sheet-nav a:hover::before,.sheet-nav a:focus-visible::before{color:var(--brick)}
+.sheet-nav a:hover::after,.sheet-nav a:focus-visible::after{transform:scaleX(1)}
+.sheet-nav a[aria-current]{color:var(--brick)}
+@media (hover:hover){.sheet-nav:hover a:not(:hover){opacity:.34}}
+.sheet[open] .sheet-nav a,.sheet[open] .call{animation:mIn .9s var(--ease) backwards;animation-delay:calc(var(--i,0)*50ms + 180ms)}
+.sheet[open] .sheet-nav a i{animation:mUp 1s var(--ease) backwards;animation-delay:calc(var(--i,0)*50ms + 220ms)}
+@keyframes mIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes mUp{from{transform:translateY(108%)}}
+.sheet-nav a:nth-child(2){--i:1}.sheet-nav a:nth-child(3){--i:2}.sheet-nav a:nth-child(4){--i:3}.sheet-nav a:nth-child(5){--i:4}.sheet-nav a:nth-child(6){--i:5}.sheet-nav a:nth-child(7){--i:6}.sheet-nav a:nth-child(8){--i:7}.sheet-nav a:nth-child(9){--i:8}.sheet-nav a:nth-child(10){--i:9}.sheet-nav a:nth-child(11){--i:10}.sheet-nav a:nth-child(12){--i:11}.sheet-nav a:nth-child(13){--i:12}.sheet-nav a:nth-child(14){--i:13}.sheet-nav a:nth-child(15){--i:14}.sheet-nav a:nth-child(16){--i:15}.sheet .call{--i:14}
+.sheet[open] .x{animation:xIn .7s var(--ease) .15s backwards}
+@keyframes xIn{from{opacity:0;transform:rotate(-90deg)}}
+.sheet .x{transition:transform .5s var(--ease)}
+.sheet .x:hover{transform:rotate(90deg)}
+.sheet-pv{display:none}
+.sheet-pv i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.12);transition:opacity .9s var(--ease),transform 2.6s var(--ease)}
+.sheet-pv i.on{opacity:1;transform:none}
+.sheet-pv p{position:absolute;left:22px;bottom:18px;z-index:1;color:#fff;font-size:12px;font-weight:500;letter-spacing:.16em;text-shadow:0 1px 14px rgba(0,0,0,.55)}
+@keyframes pvIn{from{clip-path:inset(100% 0 0 0)}}
+@media (min-width:900px){.sheet-nav{columns:2;column-gap:clamp(48px,7vw,120px);margin-block:auto}.sheet-nav a{font-size:clamp(26px,5.2vh,48px);padding:clamp(10px,1.9vh,18px) 0}}
+@media (min-width:1100px){
+  .sheet[open]{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);grid-template-rows:minmax(0,1fr) auto;column-gap:clamp(40px,5vw,96px);padding-bottom:clamp(28px,5vh,56px)}
+  .sheet-nav{grid-area:1/1;align-self:center;margin-block:0;column-gap:clamp(28px,3vw,64px)}
+  .sheet-nav a{font-size:clamp(24px,min(5.2vh,2.6vw),48px)}
+  .sheet .call{grid-area:2/1;margin-top:0}
+  .sheet-pv{display:block;grid-area:1/2/3/3;position:relative;overflow:hidden;min-height:0;background:var(--bg2);animation:pvIn 1.2s var(--ease) .25s backwards}
+}
 .sheet .x{position:absolute;top:16px;right:var(--pad);background:none;border:0;width:44px;height:44px;cursor:pointer;color:var(--ink)}
 .sheet .x svg{width:26px;height:26px}
-.sheet .call{margin-top:auto;font-size:15px;color:var(--ink2)}
+.sheet .call{margin-top:auto;padding-top:22px;font-size:15px;color:var(--ink2)}
 
 /* 첫 화면 */
 .hero{position:relative;min-height:100dvh;display:flex;align-items:flex-end;color:#fff;background:var(--lake);overflow:hidden}
@@ -206,6 +240,15 @@ td.ask{font-family:var(--sans);font-size:15px;color:var(--mute)}
 .way{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,6vw,96px)}
 .addr{font-family:var(--serif);font-size:clamp(20px,2vw,26px);line-height:1.5}
 .maps{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 32px}
+.btn-kakao,.btn-naver,.btn-google{padding:0 22px;border-radius:4px;font-weight:700;letter-spacing:.04em}
+.btn-kakao{background:#FEE500;color:#191919}
+.btn-kakao:hover{background:#F0D800}
+.btn-naver{background:#03C75A;color:#fff}
+.btn-naver:hover{background:#02B350}
+.btn-naver svg{width:13px;height:13px}
+.btn-google{background:#fff;color:#3c4043;border-color:#dadce0}
+.btn-google:hover{background:#f8f9fa;border-color:#c6c9ce;box-shadow:0 1px 3px rgba(60,64,67,.22)}
+.btn-kakao svg{width:16px;height:16px}
 .around{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(20px,3vw,40px)}
 .around div{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:baseline;border-top:1px solid var(--line);padding:14px 0}
 .around b{display:block;font-weight:600;font-size:15.5px}

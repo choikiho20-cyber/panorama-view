@@ -105,7 +105,17 @@ import gallery_build  # 사진첩 — 손님께 링크 하나로 보내는 페�
 gal = gallery_build.render(ROOT, DIST, cfg, base, name, prep)
 LB = ('<dialog class="lb" aria-label="사진 크게 보기"><button type="button" class="x" aria-label="닫기">×</button>'
       '<button type="button" class="prev" aria-label="이전 사진">‹</button><img src="" alt=""><button type="button" class="next" aria-label="다음 사진">›</button><p class="cnt"></p></dialog>')
-MENU = [("house.html", "공간")] + ([("gallery.html", "사진")] if gal else []) + [("gathering.html", "모임"), ("pet.html", "반려견"), ("guide.html", "이용 안내"), ("around.html", "오시는 길"), ("blog.html", "소식")]
+reviews = [(n, u) for n, u in cfg["reviews"] if u]  # 후기 쓰기 — 주소가 빈 곳(예: 구글 가게 등록 전)은 단추를 안 만든다
+MENU = [("house.html", "공간")] + ([("gallery.html", "사진")] if gal else []) + [("gathering.html", "모임"), ("pet.html", "반려견"), ("guide.html", "이용 안내"), ("around.html", "오시는 길"), ("blog.html", "소식")] + ([("review.html", "후기")] if reviews else [])
+# 메뉴 사진 칸(넓은 PC, 더뷰와 같은 방식 12/16): 항목마다 그 페이지 사진. 올린 항목 것만 그때 불러온다(site.js)
+_mp = {"index.html": "hero-lake", "house.html": "living", "gallery.html": "terrace-autumn", "gathering.html": "table", "pet.html": "lawn-hammock",
+       "guide.html": "bed-view", "around.html": "lawn-lake", "blog.html": "morning", "review.html": "dusk"}
+def _mpic(p):
+    stem = _mp.get(p, "")
+    stem = stem if (ROOT / "images" / f"{stem}.jpg").exists() else "front"
+    prep(stem)
+    return f'<i data-bg="{base}/images/{stem}.webp"></i>'
+MENU_PV = "".join(_mpic(p) for p, _ in [("index.html", "처음")] + MENU)
 sms_href = f"sms:{sms_tel}?&body={quote(cfg['sms_body'])}"
 nb = cfg.get("naver_booking", "")  # 네이버 예약 — 있으면 첫 화면·예약 칸·폰 아래 띠에 문자·전화와 같이 나온다(12/8)
 if g["lat"]:
@@ -113,9 +123,17 @@ if g["lat"]:
 else:
     route_url = f"https://map.kakao.com/link/search/{quote(addr)}"
 naver_map_url = f"https://map.naver.com/p/search/{quote(addr)}"
-# 후기 쓰기 — config reviews 의 주소가 빈 곳(예: 구글 가게 등록 전)은 단추를 안 만든다
-reviews = [(n, u) for n, u in cfg["reviews"] if u]
-review_links = "".join(f'<a class="btn btn-line" href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}에 후기 쓰기</a>' for n, u in reviews)
+# 후기 단추 — 서비스 색과 마크(더뷰 지도 단추와 같은 모양, 12/16). 구글은 흰 바탕에 G 로고
+_ico_kakao = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>'
+_ico_naver = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.56 10.7 6.17 0H0v20h6.44V9.3L13.83 20H20V0h-6.44z"/></svg>'
+_ico_google = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+               '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+               '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+               '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>')
+def _rv_kind(n):
+    return "naver" if "네이버" in n else "kakao" if "카카오" in n else "google" if "구글" in n else ""
+_rv_ico = {"naver": _ico_naver, "kakao": _ico_kakao, "google": _ico_google}
+review_links = "".join(f'<a class="btn btn-{k or "line"}" href="{escape(u)}" target="_blank" rel="noopener">{_rv_ico.get(k, "")}{escape(n)}에 후기 쓰기</a>' for n, u in reviews for k in [_rv_kind(n)])
 filled = [c for c in cfg["channels"] if c["url"]]
 css_v = hashlib.md5((ROOT / "static" / "site.css").read_bytes()).hexdigest()[:8]
 js_v = hashlib.md5((ROOT / "static" / "site.js").read_bytes()).hexdigest()[:8]
@@ -138,7 +156,7 @@ def crumbs(path, title):
 
 
 def page(path, title, description, body, lds, og_title=None, extra="", preload="", current=None):
-    menu = "".join(f'<a href="{base}/{p}"{" aria-current=" + chr(34) + "page" + chr(34) if p == current else ""}>{t}</a>' for p, t in [("index.html", "처음")] + MENU)
+    menu = "".join(f'<a href="{base}/{p}"{" aria-current=" + chr(34) + "page" + chr(34) if p == current else ""}><span><i>{t}</i></span></a>' for p, t in [("index.html", "처음")] + MENU)
     v = dict(
         robots='<meta name="robots" content="noindex">' if noindex else "",
         title=escape(title), description=escape(description), url=f"{base}/{path}" if path != "index.html" else f"{base}/",
@@ -146,7 +164,7 @@ def page(path, title, description, body, lds, og_title=None, extra="", preload="
         verify="".join(f'<meta name="{k}" content="{cfg[c]}">' for k, c in (("google-site-verification", "google_verify"), ("naver-site-verification", "naver_verify")) if cfg[c]),
         css_v=css_v, js_v=js_v, preload=preload, ld=ld(*lds),
         ga4=(f'<script async src="https://www.googletagmanager.com/gtag/js?id={cfg["ga4"]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{cfg["ga4"]}");</script>') if cfg["ga4"] else "",
-        mark=mark, menu=menu, ico_menu=ico_menu, ico_x=ico_x, ico_call=ico_call, ico_sms=ico_sms, ico_pin=ico_pin,
+        mark=mark, menu=menu, menu_pv=MENU_PV, ico_menu=ico_menu, ico_x=ico_x, ico_call=ico_call, ico_sms=ico_sms, ico_pin=ico_pin,
         tel=tel, phone=phone, body=body, addr=escape(addr), checkin=cfg["checkin"], checkout=cfg["checkout"],
         foot_menu="".join(f'<li><a href="{base}/{p}">{t}</a></li>' for p, t in MENU),
         channels="".join(f'<li><a href="{escape(c["url"])}" target="_blank" rel="noopener">{escape(c["name"])}</a></li>' for c in filled) or "<li>준비 중</li>",
@@ -402,11 +420,14 @@ if posts_path.exists():
 if (ROOT / "images" / "posts").is_dir():
     shutil.copytree(ROOT / "images" / "posts", DIST / "images" / "posts")
 
-# ── 후기 남기기 한 장 (QR로 여는 곳, 검색엔 안 냄) ───────────────────────────
+# ── 후기 (메뉴 「후기」 12/16 + 탁자 QR로 여는 곳, 검색엔 안 냄) ───────────────
+# 별점·후기 글은 여기 옮겨 오지 않는다(가짜 평점 금지 원칙) — 각 서비스 후기 화면으로 보낸다
 if reviews:
-    page("review.html", f"후기 남기기 | {name}", f"{name}에 다녀가셨다면 {'·'.join(n for n, _ in reviews)}에 후기를 남겨 주세요. 다음 가족에게 큰 도움이 됩니다.",
-         f'<div class="page"><div class="wrap phead"><h1>후기를 남겨 주세요</h1><p class="lead">머무신 하루가 어떠셨는지 한 줄이면 충분합니다. 편한 곳을 골라 주세요.</p>'
-         f'<div class="maps">{review_links}</div></div></div>', [])
+    page("review.html", f"후기 | {name}", f"{name} 후기는 {'·'.join(n for n, _ in reviews)}에 모입니다. 다른 가족의 후기를 읽어 보시고, 다녀가셨다면 한 줄 남겨 주세요.",
+         f'<div class="page"><div class="wrap phead"><h1>다녀가신 하루, 한 줄로 남겨 주세요</h1>'
+         f'<p class="lead">후기는 {"·".join(n for n, _ in reviews)}에 모입니다. 먼저 다녀가신 가족의 이야기를 읽어 보시고, 머무셨다면 편한 곳에 한 줄 남겨 주세요. 다음 가족에게 가장 큰 도움이 됩니다.</p>'
+         f'<div class="maps">{review_links}</div></div>'
+         f'<div class="pcover">{img("dusk", f"{name} 해 질 녘 마당과 청풍호", "100vw", eager=True)}</div></div>', [], current="review.html")
     (DIST / "review.html").write_text((DIST / "review.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex">', "", 1).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1), encoding="utf-8")
 
 # ── 404 ──────────────────────────────────────────────────────────────────
@@ -468,7 +489,7 @@ if cfg.get("admin_on"):
     if (ROOT / "admin-key.json").exists():  # 토큰을 비밀번호로 잠근 파일 — 관리 화면이 admin-key.json 으로 읽는다
         shutil.copy(ROOT / "admin-key.json", DIST / "admin-key.json")
 if domain and not noindex:
-    urls = [(f"{domain}/", today)] + [(f"{domain}/{p}", today) for p, _ in MENU] + [(f"{domain}/posts/{x['id']}.html", str(x['date'])[:10]) for x in posts]
+    urls = [(f"{domain}/", today)] + [(f"{domain}/{p}", today) for p, _ in MENU if p != "review.html"] + [(f"{domain}/posts/{x['id']}.html", str(x['date'])[:10]) for x in posts]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n", encoding="utf-8")
 for k in ROOT.glob("*.txt"):
@@ -479,7 +500,7 @@ for f in (ROOT / "static").iterdir():
 (DIST / ".nojekyll").write_text("", encoding="utf-8")
 if os.environ.get("STUDIO") == "1":  # 사장님 작업실 — Cloudflare 배포용 빌드에서만(GitHub Pages 견본엔 안 올림). BASE=https://<프로젝트>.pages.dev 와 같이
     import studio_build
-    studio_build.build(ROOT, DIST, cfg, base, todo_list, MENU + ([("review.html", "후기 남기기")] if reviews else []))
+    studio_build.build(ROOT, DIST, cfg, base, todo_list, [(p, "후기 남기기" if p == "review.html" else t) for p, t in MENU])
 
 print(f"완성: {DIST} · 페이지 {len(MENU) + 2}개 · 글 {len(posts)}편")
 if noindex:
