@@ -422,11 +422,20 @@ if (ROOT / "images" / "posts").is_dir():
 
 # ── 후기 (메뉴 「후기」 12/16 + 탁자 QR로 여는 곳, 검색엔 안 냄) ───────────────
 # 별점·후기 글은 여기 옮겨 오지 않는다(가짜 평점 금지 원칙) — 각 서비스 후기 화면으로 보낸다
+# 구글 주소가 있으면 구글을 맨 위 큰 칸으로(12/16 대표님: 구글은 영수증·예약 확인 없이 누구나 쓸 수 있어 강조). 없으면 네이버·카카오만
 if reviews:
+    g_url = next((u for n, u in reviews if _rv_kind(n) == "google"), "")
+    rest = [(n, u) for n, u in reviews if _rv_kind(n) != "google"]
+    rest_links = "".join(f'<a class="btn btn-{k or "line"}" href="{escape(u)}" target="_blank" rel="noopener">{_rv_ico.get(k, "")}{escape(n)}에 후기 쓰기</a>' for n, u in rest for k in [_rv_kind(n)])
+    g_box = (f'<div class="gbox"><p class="eyebrow">구글 후기</p><h2>즐거운 추억을 만드셨다면, 구글에 추억을 나눠 주세요</h2>'
+             f'<p>구글 후기는 영수증이나 예약 확인 없이, 구글 계정만 있으면 다녀가신 분 누구나 바로 남길 수 있습니다. 함께 오신 가족·친구분들도 한 분씩 남겨 주시면 더 좋습니다. 사진 한 장, 한 줄이면 충분합니다.</p>'
+             f'<a class="btn btn-google btn-big" href="{escape(g_url)}" target="_blank" rel="noopener">{_ico_google}구글에 추억 남기기</a></div>') if g_url else ""
     page("review.html", f"후기 | {name}", f"{name} 후기는 {'·'.join(n for n, _ in reviews)}에 모입니다. 다른 가족의 후기를 읽어 보시고, 다녀가셨다면 한 줄 남겨 주세요.",
          f'<div class="page"><div class="wrap phead"><h1>다녀가신 하루, 한 줄로 남겨 주세요</h1>'
          f'<p class="lead">후기는 {"·".join(n for n, _ in reviews)}에 모입니다. 먼저 다녀가신 가족의 이야기를 읽어 보시고, 머무셨다면 편한 곳에 한 줄 남겨 주세요. 다음 가족에게 가장 큰 도움이 됩니다.</p>'
-         f'<div class="maps">{review_links}</div></div>'
+         f'{g_box}'
+         + (f'<p class="small" style="margin-top:28px">{"·".join(n for n, _ in rest)}에도 남기실 수 있습니다.</p>' if g_url and rest else "")
+         + f'<div class="maps">{rest_links}</div></div>'
          f'<div class="pcover">{img("dusk", f"{name} 해 질 녘 마당과 청풍호", "100vw", eager=True)}</div></div>', [], current="review.html")
     (DIST / "review.html").write_text((DIST / "review.html").read_text(encoding="utf-8").replace('<meta name="robots" content="noindex">', "", 1).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1), encoding="utf-8")
 
