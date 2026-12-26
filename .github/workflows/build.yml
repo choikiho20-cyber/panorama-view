@@ -27,5 +27,6 @@ jobs:
         env:
           STUDIO: "1"
           BASE: https://panoramaview.co.kr
+      - run: python -X utf8 clean_urls.py dist https://panoramaview.co.kr   # .html 떼기 (Cloudflare 가 .html 을 308 로 넘겨 사이트맵·canonical 이 리디렉션 주소가 된다, 12/26)
       - if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx --yes wrangler@4 pages deploy dist --project-name=panorama-view --branch=production --commit-dirty=true
